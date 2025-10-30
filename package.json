@@ -1,0 +1,25 @@
+{
+  "name": "equinox",
+  "version": "1.0.0",
+  "description": "Equinox LLM created by Md Absaar",
+  "license": "ISC",
+  "author": "Md Absaar",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "npx nodemon index.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.27.0",
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.77.0",
+    "body-parser": "^2.2.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "mongoose": "^8.19.2"
+  }
+}

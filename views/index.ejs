@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Equinox - Advanced LLM Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * { font-family: "Bitcount Grid Single", system-ui, sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: "Bitcount Grid Single", system-ui, sans-serif; }
+
+    :root {
+      --primary: #a855f7;
+      --secondary: #00d9ff;
+      --accent: #ff6b35;
+      --dark: #0a0e1a;
+      --darker: #050814;
+      --glass-bg: rgba(10, 14, 26, 0.85);
+    }
+
+    body {
+      background: linear-gradient(135deg, #0a0e1a 0%, #1a0b2e 50%, #0a0e1a 100%);
+      color: #e0e7ff;
+      overflow-x: hidden;
+      background-attachment: fixed;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.15);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .glass-hover:hover {
+      background: rgba(10, 14, 26, 0.95);
+      border-color: rgba(168, 85, 247, 0.3);
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(168, 85, 247, 0.25);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a855f7, #00d9ff, #ff6b35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+    }
+
+    .glow { box-shadow: 0 0 40px rgba(168, 85, 247, 0.4), 0 0 80px rgba(0, 217, 255, 0.2); }
+
+    .animate-float { animation: float 7s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-25px) rotate(1deg); } }
+
+    .fade-in, .slide-in-left, .slide-in-right, .scale-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .fade-in.visible, .slide-in-left.visible, .slide-in-right.visible, .scale-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .carousel-container { position: relative; overflow: hidden; border-radius: 16px; }
+    .carousel-track { display: flex; transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1); }
+    .carousel-item { min-width: 100%; flex-shrink: 0; padding: 1rem; }
+    @media (min-width: 640px) { .carousel-item { min-width: 50%; } }
+    @media (min-width: 1024px) { .carousel-item { min-width: 33.333%; } }
+
+    .dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(168, 85, 247, 0.2); cursor: pointer; transition: all 0.4s ease; position: relative; }
+    .dot::before { content: ''; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; background: #a855f7; border-radius: 50%; transform: translate(-50%, -50%) scale(0); transition: transform 0.3s ease; }
+    .dot.active { background: #00d9ff; box-shadow: 0 0 20px rgba(0, 217, 255, 0.6); }
+    .dot.active::before { transform: translate(-50%, -50%) scale(1); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #a855f7, #00d9ff);
+      color: white; padding: 14px 36px; border-radius: 12px; font-weight: 600;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); border: none; cursor: pointer;
+      position: relative; overflow: hidden; z-index: 1; text-decoration: none; display: inline-block;
+    }
+    .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent); transition: left 0.6s; z-index: -1; }
+    .btn-primary:hover::before { left: 100%; }
+    .btn-primary:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 15px 35px rgba(168, 85, 247, 0.4); }
+
+    .btn-secondary {
+      background: transparent; color: #00d9ff; padding: 14px 36px; border-radius: 12px; font-weight: 600;
+      border: 2px solid #00d9ff; cursor: pointer; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative; overflow: hidden; text-decoration: none; display: inline-block;
+    }
+    .btn-secondary::before { content: ''; position: absolute; top: 0; left: 0; width: 0; height: 100%; background: rgba(0, 217, 255, 0.1); transition: width 0.4s ease; z-index: -1; }
+    .btn-secondary:hover::before { width: 100%; }
+    .btn-secondary:hover { color: white; border-color: #a855f7; box-shadow: 0 0 25px rgba(0, 217, 255, 0.4); }
+
+    .feature-icon {
+      width: 56px; height: 56px; background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(0, 217, 255, 0.25));
+      border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; transition: all 0.4s ease;
+    }
+    .feature-icon:hover { transform: rotate(360deg) scale(1.1); }
+
+    .nav-link {
+      color: #cbd5e1; text-decoration: none; transition: all 0.3s ease; font-weight: 500; position: relative;
+    }
+    .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: #00d9ff; transition: width 0.3s ease; }
+    .nav-link:hover { color: #00d9ff; }
+    .nav-link:hover::after { width: 100%; }
+
+    .hero-gradient {
+      background: 
+        radial-gradient(circle at 15% 50%, rgba(168, 85, 247, 0.25) 0%, transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(0, 217, 255, 0.25) 0%, transparent 50%),
+        radial-gradient(circle at 50% 30%, rgba(255, 107, 53, 0.15) 0%, transparent 40%);
+    }
+
+    .particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: -1; }
+    .particle { position: absolute; background: rgba(168, 85, 247, 0.3); border-radius: 50%; pointer-events: none; animation: particle-float 15s infinite linear; }
+    @keyframes particle-float {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100px) translateX(100px); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="relative">
+  <!-- Particle Background -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Navigation -->
+  <nav class="glass fixed w-full top-0 z-50 border-b border-purple-900/30 fade-in">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-2">
+          <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-cyan-500 rounded-lg flex items-center justify-center glow">
+            <span class="text-white font-bold text-lg">E</span>
+          </div>
+          <span class="text-xl font-bold gradient-text">Equinox</span>
+        </a>
+
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex gap-8">
+          <a href="#features" class="nav-link">Features</a>
+          <a href="#capabilities" class="nav-link">Capabilities</a>
+          <a href="#testimonials" class="nav-link">Testimonials</a>
+        </div>
+
+        <!-- Desktop Buttons -->
+        <div class="hidden md:flex gap-3">
+          <a href="/login" class="btn-secondary">Sign In</a>
+          <a href="/signup" class="btn-primary">Sign Up</a>
+        </div>
+
+        <!-- Mobile Hamburger -->
+        <button id="hamburger" class="md:hidden text-white">
+          <i class="fas fa-bars text-xl"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="md:hidden glass border-t border-purple-900/30 hidden">
+      <div class="px-4 py-6 space-y-4">
+        <a href="#features" class="block nav-link py-2">Features</a>
+        <a href="#capabilities" class="block nav-link py-2">Capabilities</a>
+        <a href="#testimonials" class="block nav-link py-2">Testimonials</a>
+        <div class="pt-4 space-y-3">
+          <a href="/login" class="block btn-secondary text-center">Sign In</a>
+          <a href="/signup" class="block btn-primary text-center">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-gradient pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12 fade-in">
+        <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+          The Future of <span class="gradient-text">AI Intelligence</span>
+        </h1>
+        <p class="text-xl text-slate-300 mb-8 max-w-2xl mx-auto">
+          Equinox is a cutting-edge LLM platform that brings advanced natural language understanding and generation to your applications. Harness the power of AI with unprecedented accuracy and speed.
+        </p>
+        <div class="flex gap-4 justify-center flex-wrap">
+          <a href="/signup" class="btn-primary">Get Started Free</a>
+          <button class="btn-secondary">Watch Demo</button>
+        </div>
+      </div>
+
+      <!-- Floating Feature Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
+        <div class="glass glass-hover p-6 rounded-xl animate-float fade-in" style="animation-delay: 0.1s;">
+          <div class="feature-icon mb-4">Rocket</div>
+          <h3 class="text-lg font-semibold mb-2">Lightning Fast</h3>
+          <p class="text-slate-400">Sub-millisecond response times for real-time applications</p>
+        </div>
+        <div class="glass glass-hover p-6 rounded-xl animate-float fade-in" style="animation-delay: 0.3s;">
+          <div class="feature-icon mb-4">Brain</div>
+          <h3 class="text-lg font-semibold mb-2">Advanced Understanding</h3>
+          <p class="text-slate-400">Deep contextual comprehension across 100+ languages</p>
+        </div>
+        <div class="glass glass-hover p-6 rounded-xl animate-float fade-in" style="animation-delay: 0.5s;">
+          <div class="feature-icon mb-4">Lock</div>
+          <h3 class="text-lg font-semibold mb-2">Enterprise Secure</h3>
+          <p class="text-slate-400">Bank-level encryption and compliance standards</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Carousel -->
+  <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-4 fade-in">Powerful LLM Features</h2>
+      <p class="text-center text-slate-400 mb-12 max-w-2xl mx-auto fade-in">
+        Explore the comprehensive capabilities that make Equinox the leading LLM platform
+      </p>
+
+      <div class="carousel-container glass rounded-2xl p-6">
+        <div class="carousel-track" id="featuresCarousel">
+          <!-- Feature 1 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <div class="feature-icon mb-4 text-2xl">Chat</div>
+              <h3 class="text-xl font-semibold mb-3">Natural Conversations</h3>
+              <p class="text-slate-400 mb-4">Engage in human-like conversations with context awareness and emotional intelligence</p>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li>Multi-turn dialogue</li>
+                <li>Context retention</li>
+                <li>Tone adaptation</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <div class="feature-icon mb-4 text-2xl">Document</div>
+              <h3 class="text-xl font-semibold mb-3">Content Generation</h3>
+              <p class="text-slate-400 mb-4">Create high-quality content across multiple formats and styles instantly</p>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li>Blog posts & articles</li>
+                <li>Marketing copy</li>
+                <li>Code generation</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <div class="feature-icon mb-4 text-2xl">Magnifying Glass</div>
+              <h3 class="text-xl font-semibold mb-3">Semantic Search</h3>
+              <p class="text-slate-400 mb-4">Find exactly what you need with intelligent semantic understanding</p>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li>Meaning-based search</li>
+                <li>Entity recognition</li>
+                <li>Similarity matching</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <div class="feature-icon mb-4 text-2xl">Target</div>
+              <h3 class="text-xl font-semibold mb-3">Sentiment Analysis</h3>
+              <p class="text-slate-400 mb-4">Understand emotions and intentions behind every message</p>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li>Emotion detection</li>
+                <li>Intent classification</li>
+                <li>Bias detection</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Feature 5 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <div class="feature-icon mb-4 text-2xl">Globe</div>
+              <h3 class="text-xl font-semibold mb-3">Multi-Language</h3>
+              <p class="text-slate-400 mb-4">Seamless translation and understanding across global languages</p>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li>100+ languages</li>
+                <li>Cultural adaptation</li>
+                <li>Real-time translation</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Feature 6 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <div class="feature-icon mb-4 text-2xl">Gear</div>
+              <h3 class="text-xl font-semibold mb-3">Custom Fine-tuning</h3>
+              <p class="text-slate-400 mb-4">Tailor the model to your specific domain and use cases</p>
+              <ul class="text-sm text-slate-300 space-y-2">
+                <li>Domain adaptation</li>
+                <li>Custom training</li>
+                <li>Performance optimization</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carousel Controls -->
+        <div class="flex justify-between items-center mt-8">
+          <button onclick="prevCarousel('featuresCarousel')" class="glass glass-hover p-3 rounded-lg glow">
+            Previous
+          </button>
+          <div class="flex gap-2" id="featuresDots"></div>
+          <button onclick="nextCarousel('featuresCarousel')" class="glass glass-hover p-3 rounded-lg glow">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capabilities Section -->
+  <section id="capabilities" class="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent via-purple-900/10 to-transparent">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-12 fade-in">Why Choose Equinox?</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass p-6 rounded-xl slide-in-left">
+          <div class="text-4xl mb-4">98%</div>
+          <h3 class="font-semibold mb-2">Accuracy Rate</h3>
+          <p class="text-slate-400 text-sm">Industry-leading precision in language understanding</p>
+        </div>
+
+        <div class="glass p-6 rounded-xl slide-in-left" style="animation-delay: 0.1s;">
+          <div class="text-4xl mb-4">10M+</div>
+          <h3 class="font-semibold mb-2">Daily Requests</h3>
+          <p class="text-slate-400 text-sm">Trusted by millions of users worldwide</p>
+        </div>
+
+        <div class="glass p-6 rounded-xl slide-in-right" style="animation-delay: 0.1s;">
+          <div class="text-4xl mb-4">50ms</div>
+          <h3 class="font-semibold mb-2">Avg Response</h3>
+          <p class="text-slate-400 text-sm">Lightning-fast inference for real-time apps</p>
+        </div>
+
+        <div class="glass p-6 rounded-xl slide-in-right">
+          <div class="text-4xl mb-4">99.9%</div>
+          <h3 class="font-semibold mb-2">Uptime SLA</h3>
+          <p class="text-slate-400 text-sm">Enterprise-grade reliability and availability</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases Carousel -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-4 fade-in">Real-World Applications</h2>
+      <p class="text-center text-slate-400 mb-12 max-w-2xl mx-auto fade-in">
+        See how Equinox powers innovation across industries
+      </p>
+
+      <div class="carousel-container glass rounded-2xl p-6">
+        <div class="carousel-track" id="useCasesCarousel">
+          <!-- Use Case 1 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <h3 class="text-2xl font-semibold mb-4 gradient-text">Customer Support</h3>
+              <p class="text-slate-400 mb-6">AI-powered chatbots that handle 80% of customer inquiries automatically</p>
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>24/7 availability</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Multi-language support</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Seamless escalation</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Use Case 2 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <h3 class="text-2xl font-semibold mb-4 gradient-text">Content Creation</h3>
+              <p class="text-slate-400 mb-6">Generate marketing copy, blog posts, and social media content instantly</p>
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Brand voice consistency</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>SEO optimization</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Rapid iteration</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Use Case 3 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <h3 class="text-2xl font-semibold mb-4 gradient-text">Data Analysis</h3>
+              <p class="text-slate-400 mb-6">Extract insights from unstructured data and generate actionable reports</p>
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Pattern recognition</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Anomaly detection</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Predictive insights</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Use Case 4 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <h3 class="text-2xl font-semibold mb-4 gradient-text">Code Generation</h3>
+              <p class="text-slate-400 mb-6">Accelerate development with intelligent code suggestions and completions</p>
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Multi-language support</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Bug detection</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Documentation generation</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Use Case 5 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <h3 class="text-2xl font-semibold mb-4 gradient-text">Research & Learning</h3>
+              <p class="text-slate-400 mb-6">Accelerate research with intelligent summarization and knowledge synthesis</p>
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Paper summarization</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Knowledge extraction</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Citation generation</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Use Case 6 -->
+          <div class="carousel-item">
+            <div class="glass glass-hover p-8 rounded-xl h-full scale-in">
+              <h3 class="text-2xl font-semibold mb-4 gradient-text">Personalization</h3>
+              <p class="text-slate-400 mb-6">Deliver personalized experiences tailored to individual user preferences</p>
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>User behavior analysis</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Recommendation engine</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-cyan-400">Right Arrow</span>
+                  <span>Dynamic content</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carousel Controls -->
+        <div class="flex justify-between items-center mt-8">
+          <button onclick="prevCarousel('useCasesCarousel')" class="glass glass-hover p-3 rounded-lg glow">
+            Previous
+          </button>
+          <div class="flex gap-2" id="useCasesDots"></div>
+          <button onclick="nextCarousel('useCasesCarousel')" class="glass glass-hover p-3 rounded-lg glow">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="testimonials" class="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-transparent via-cyan-900/10 to-transparent">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-4xl font-bold text-center mb-12 fade-in">Loved by Innovators</h2>
+
+      <div class="carousel-container glass rounded-2xl p-6">
+        <div class="carousel-track" id="testimonialsCarousel">
+          <!-- Testimonial 1 -->
+          <div class="carousel-item">
+            <div class="glass p-8 rounded-xl h-full scale-in">
+              <div class="flex gap-1 mb-4">
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+              </div>
+              <p class="text-slate-300 mb-6">
+                "Equinox transformed our customer support. We reduced response time by 70% and improved satisfaction scores significantly."
+              </p>
+              <div>
+                <p class="font-semibold">Sarah Chen</p>
+                <p class="text-slate-400 text-sm">CEO, TechFlow Inc</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 2 -->
+          <div class="carousel-item">
+            <div class="glass p-8 rounded-xl h-full scale-in">
+              <div class="flex gap-1 mb-4">
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+              </div>
+              <p class="text-slate-300 mb-6">
+                "The accuracy and speed of Equinox's LLM is unmatched. It's become integral to our content creation pipeline."
+              </p>
+              <div>
+                <p class="font-semibold">Marcus Johnson</p>
+                <p class="text-slate-400 text-sm">Content Director, MediaHub</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 3 -->
+          <div class="carousel-item">
+            <div class="glass p-8 rounded-xl h-full scale-in">
+              <div class="flex gap-1 mb-4">
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+              </div>
+              <p class="text-slate-300 mb-6">
+                "Enterprise support is exceptional. The team helped us fine-tune the model for our specific use case perfectly."
+              </p>
+              <div>
+                <p class="font-semibold">Elena Rodriguez</p>
+                <p class="text-slate-400 text-sm">CTO, DataVault Systems</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 4 -->
+          <div class="carousel-item">
+            <div class="glass p-8 rounded-xl h-full scale-in">
+              <div class="flex gap-1 mb-4">
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+                <span class="text-amber-400">Star</span>
+              </div>
+              <p class="text-slate-300 mb-6">
+                "Equinox's API is incredibly easy to integrate. We had it running in production within 48 hours."
+              </p>
+              <div>
+                <p class="font-semibold">David Park</p>
+                <p class="text-slate-400 text-sm">Lead Developer, StartupXYZ</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carousel Controls -->
+        <div class="flex justify-between items-center mt-8">
+          <button onclick="prevCarousel('testimonialsCarousel')" class="glass glass-hover p-3 rounded-lg glow">
+            Previous
+          </button>
+          <div class="flex gap-2" id="testimonialsDots"></div>
+          <button onclick="nextCarousel('testimonialsCarousel')" class="glass glass-hover p-3 rounded-lg glow">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto glass p-12 rounded-2xl text-center scale-in">
+      <h2 class="text-4xl font-bold mb-6 gradient-text">Ready to Transform Your AI Experience?</h2>
+      <p class="text-xl text-slate-300 mb-8">
+        Join thousands of companies using Equinox to power their AI applications
+      </p>
+      <div class="flex gap-4 justify-center flex-wrap">
+        <a href="/signup" class="btn-primary">Start Free Trial</a>
+        <button class="btn-secondary">Schedule Demo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-700 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-cyan-500 rounded-lg"></div>
+            <span class="font-bold">Equinox</span>
+          </div>
+          <p class="text-slate-400 text-sm">Advanced LLM platform for the future</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Product</h4>
+          <ul class="space-y-2 text-slate-400 text-sm">
+            <li><a href="#" class="hover:text-cyan-400">Features</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Pricing</a></li>
+            <li><a href="#" class="hover:text-cyan-400">API Docs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Company</h4>
+          <ul class="space-y-2 text-slate-400 text-sm">
+            <li><a href="#" class="hover:text-cyan-400">About</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Blog</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Careers</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Legal</h4>
+          <ul class="space-y-2 text-slate-400 text-sm">
+            <li><a href="#" class="hover:text-cyan-400">Privacy</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Terms</a></li>
+            <li><a href="#" class="hover:text-cyan-400">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-slate-700 pt-8 text-center text-slate-400 text-sm">
+        <p>© 2025 Equinox. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Hamburger Toggle
+    document.getElementById('hamburger').addEventListener('click', () => {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    });
+
+    // Particle system
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 30;
+
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        const size = Math.random() * 4 + 2;
+        const duration = Math.random() * 20 + 10;
+        const delay = Math.random() * 5;
+        const xStart = Math.random() * 100;
+        
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${xStart}vw`;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `${delay}s`;
+        
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    // Carousel Functions
+    const carousels = {
+      featuresCarousel: { currentIndex: 0, itemsPerView: () => window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1 },
+      useCasesCarousel: { currentIndex: 0, itemsPerView: () => window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1 },
+      testimonialsCarousel: { currentIndex: 0, itemsPerView: () => 1 }
+    };
+
+    function initCarousels() {
+      Object.keys(carousels).forEach(carouselId => {
+        updateCarousel(carouselId);
+        createDots(carouselId);
+      });
+    }
+
+    function createDots(carouselId) {
+      const items = document.querySelectorAll(`#${carouselId} .carousel-item`);
+      const dotsContainer = document.getElementById(carouselId.replace('Carousel', 'Dots'));
+      const itemsPerView = carousels[carouselId].itemsPerView();
+      const totalDots = Math.ceil(items.length / itemsPerView);
+
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < totalDots; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.onclick = () => goToSlide(carouselId, i);
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    function updateCarousel(carouselId) {
+      const track = document.querySelector(`#${carouselId}`).parentElement.querySelector('.carousel-track');
+      const itemsPerView = carousels[carouselId].itemsPerView();
+      const currentIndex = carousels[carouselId].currentIndex;
+      const offset = -currentIndex * (100 / itemsPerView);
+      track.style.transform = `translateX(${offset}%)`;
+
+      updateDots(carouselId);
+    }
+
+    function updateDots(carouselId) {
+      const dotsContainer = document.getElementById(carouselId.replace('Carousel', 'Dots'));
+      const dots = dotsContainer.querySelectorAll('.dot');
+      const currentIndex = carousels[carouselId].currentIndex;
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentIndex);
+      });
+    }
+
+    function nextCarousel(carouselId) {
+      const items = document.querySelectorAll(`#${carouselId} .carousel-item`);
+      const itemsPerView = carousels[carouselId].itemsPerView();
+      const totalDots = Math.ceil(items.length / itemsPerView);
+
+      carousels[carouselId].currentIndex = (carousels[carouselId].currentIndex + 1) % totalDots;
+      updateCarousel(carouselId);
+    }
+
+    function prevCarousel(carouselId) {
+      const items = document.querySelectorAll(`#${carouselId} .carousel-item`);
+      const itemsPerView = carousels[carouselId].itemsPerView();
+      const totalDots = Math.ceil(items.length / itemsPerView);
+
+      carousels[carouselId].currentIndex = (carousels[carouselId].currentIndex - 1 + totalDots) % totalDots;
+      updateCarousel(carouselId);
+    }
+
+    function goToSlide(carouselId, index) {
+      carousels[carouselId].currentIndex = index;
+      updateCarousel(carouselId);
+    }
+
+    // Auto-advance carousels
+    function autoAdvanceCarousels() {
+      setInterval(() => nextCarousel('featuresCarousel'), 8000);
+      setInterval(() => nextCarousel('useCasesCarousel'), 8000);
+      setInterval(() => nextCarousel('testimonialsCarousel'), 8000);
+    }
+
+    // Scroll animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, observerOptions);
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize animations
+      document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .scale-in').forEach(el => {
+        observer.observe(el);
+      });
+
+      // Initialize carousels
+      initCarousels();
+      autoAdvanceCarousels();
+      createParticles();
+
+      // Smooth scroll for internal links
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        });
+      });
+
+      // Resize handler
+      window.addEventListener('resize', () => {
+        initCarousels();
+      });
+    });
+  </script>
+</body>
+</html>

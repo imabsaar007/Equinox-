@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat | Equinox</title>
+    <script src="/js/auth.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            font-family: "Bitcount Grid Single", system-ui, sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: "Bitcount Grid Single", system-ui, sans-serif;
+        }
+
+        :root {
+            --primary: #a855f7;
+            --secondary: #00d9ff;
+            --accent: #ff6b35;
+            --glass-bg: rgba(10, 14, 26, 0.85);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a0b2e 50%, #0a0e1a 100%);
+            color: #e0e7ff;
+            min-h-screen;
+            background-attachment: fixed;
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-hover:hover {
+            background: rgba(10, 14, 26, 0.95);
+            border-color: rgba(168, 85, 247, 0.3);
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(168, 85, 247, 0.25);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a855f7, #00d9ff, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+        }
+
+        .glow {
+            box-shadow: 0 0 40px rgba(168, 85, 247, 0.4), 0 0 80px rgba(0, 217, 255, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #a855f7, #00d9ff);
+            color: white;
+            padding: 14px 36px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            text-decoration: none;
+            display: inline-block;
+
+            HX .btn-primary::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                transition: left 0.6s;
+                z-index: -1;
+            }
+
+            .btn-primary:hover::before {
+                left: 100%;
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-3px) scale(1.05);
+                box-shadow: 0 15px 35px rgba(168, 85, 247, 0.4);
+            }
+
+            .btn-secondary {
+                background: transparent;
+                color: #00d9ff;
+                padding: 14px 36px;
+                border-radius: 12px;
+                font-weight: 600;
+                border: 2px solid #00d9ff;
+                cursor: pointer;
+                transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+                position: relative;
+                overflow: hidden;
+                text-decoration: none;
+                display: inline-block;
+            }
+
+            .btn-secondary::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 0;
+                height: 100%;
+                background: rgba(0, 217, 255, 0.1);
+                transition: width 0.4s ease;
+                z-index: -1;
+            }
+
+            .btn-secondary:hover::before {
+                width: 100%;
+            }
+
+            .btn-secondary:hover {
+                color: white;
+                border-color: #a855f7;
+                box-shadow: 0 0 25px rgba(0, 217, 255, 0.4);
+            }
+
+            .particles {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                z-index: -1;
+            }
+
+            .particle {
+                position: absolute;
+                background: rgba(168, 85, 247, 0.3);
+                border-radius: 50%;
+                pointer-events: none;
+                animation: particle-float 15s infinite linear;
+            }
+
+            @keyframes particle-float {
+                0% {
+                    transform: translateY(100vh) translateX(0);
+                    opacity: 0;
+                }
+
+                10% {
+                    opacity: 1;
+                }
+
+                90% {
+                    opacity: 1;
+                }
+
+                100% {
+                    transform: translateY(-100px) translateX(100px);
+                    opacity: 0;
+                }
+            }
+
+            .chat-bubble {
+                max-width: 80%;
+                padding: 12px 18px;
+                border-radius: 16px;
+                margin-bottom: 12px;
+                word-wrap: break-word;
+            }
+
+            .user-bubble {
+                background: linear-gradient(135deg, #a855f7, #00d9ff);
+                color: white;
+                align-self: flex-end;
+                border-bottom-right-radius: 4px;
+            }
+
+            .ai-bubble {
+                background: rgba(255, 255, 255, 0.1);
+                color: #e0e7ff;
+                align-self: flex-start;
+                border-bottom-left-radius: 4px;
+                backdrop-filter: blur(8px);
+            }
+        }
+    </style>
+</head>
+
+<body class="relative min-h-screen">
+    <!-- Particle Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- NAVBAR: LOGO → HOME, SHOWS USER + LOGOUT -->
+    <nav class="glass fixed w-full top-0 z-50 border-b border-purple-900/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- CLICKABLE LOGO -->
+                <a href="/" class="flex items-center gap-2">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-purple-500 to-cyan-500 rounded-lg flex items-center justify-center glow">
+                        <span class="text-white font-bold text-lg">E</span>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Equinox</span>
+                </a>
+
+                <!-- USER INFO + LOGOUT -->
+                <div class="flex items-center gap-4">
+                    <span class="text-cyan-300 text-sm hidden md:block">
+                        Hi, <%= user.email %>
+                    </span>
+                    <!-- In navbar section of chat.ejs -->
+                    <button onclick="Auth.logout()" class="btn-secondary text-sm px-4 py-1">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Chat Interface -->
+    <div class="max-w-4xl mx-auto p-6 pt-24">
+        <h1 class="text-4xl font-bold gradient-text text-center mb-8">Equinox AI</h1>
+
+        <!-- Messages Area -->
+        <div id="messages" class="glass p-6 rounded-2xl h-96 md:h-[500px] overflow-y-auto mb-6 flex flex-col space-y-4">
+            <!-- Messages will be injected here -->
+        </div>
+
+        <!-- Input Form -->
+        <form id="chatForm" class="flex gap-3">
+            <input type="text" id="question" placeholder="Ask anything..." required
+                class="flex-1 p-4 rounded-lg bg-white/10 border border-purple-500/30 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition" />
+            <button type="submit" class="btn-primary px-8 py-4 font-semibold">
+                Send
+            </button>
+        </form>
+    </div>
+
+    <!-- Particle Script -->
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const count = 25;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                const size = Math.random() * 3 + 2;
+                const duration = Math.random() * 15 + 10;
+                const delay = Math.random() * 5;
+                const left = Math.random() * 100;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${left}vw`;
+                p.style.animationDuration = `${duration}s`;
+                p.style.animationDelay = `${delay}s`;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+    </script>
+
+    <!-- Chat Logic -->
+    <script>
+        const form = document.getElementById("chatForm");
+        const input = document.getElementById("question");
+        const messages = document.getElementById("messages");
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const q = input.value.trim();
+            if (!q) return;
+
+            // Add user message
+            addMessage("You", q, "user-bubble");
+
+            // Clear input
+            input.value = "";
+
+            // Show typing...
+            const typing = addMessage("Equinox", "Thinking...", "ai-bubble");
+            typing.classList.add("opacity-70");
+
+            try {
+                const res = await fetch("/api/content", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: q })
+                });
+                const data = await res.json();
+
+                // Replace typing with real response
+                messages.removeChild(typing);
+                addMessage("Equinox", data.content || "No response.", "ai-bubble");
+            } catch (err) {
+                messages.removeChild(typing);
+                addMessage("Equinox", "Error: " + err.message, "ai-bubble");
+            }
+        };
+
+        function addMessage(sender, text, bubbleClass) {
+            const bubble = document.createElement("div");
+            bubble.className = `chat-bubble ${bubbleClass} p-4`;
+            bubble.innerHTML = `<strong>${sender}:</strong> <span class="block mt-1 text-sm">${text}</span>`;
+            messages.appendChild(bubble);
+            messages.scrollTop = messages.scrollHeight;
+            return bubble;
+        }
+    </script>
+</body>
+
+</html>
